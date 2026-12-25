@@ -1,0 +1,1426 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Samsung Experience Store | Pre-Order Offer &amp; Price Calculator</title>
+    <script src="https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js"></script>
+    <style>
+        :root {
+            --color-brand: #1428a0;
+            --color-brand-dark: #0b1c7a;
+            --color-black: #000000;
+            --color-bg: #f5f5f7;
+            --color-surface: #ffffff;
+            --color-border: #d8d8d8;
+
+            --color-text: #000000;
+            --color-text-muted: #707070;
+            --color-success: #038454;
+            --color-gold: #ad8b00;
+            --color-gold-dark: #8f6800;
+            --color-danger: #da1a32;
+
+            --font-sans: "Samsung Sharp Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: var(--font-sans);
+        }
+
+        body {
+            background-color: var(--color-bg);
+            color: var(--color-text);
+            line-height: 1.5;
+            padding: 32px 16px;
+        }
+
+        /* Layout */
+        .container {
+            max-width: 1280px;
+            margin: 0 auto;
+            display: grid;
+            grid-template-columns: 1fr 420px;
+            gap: 28px;
+            align-items: start;
+        }
+
+        header {
+            grid-column: 1 / -1;
+            text-align: center;
+            padding: 10px 0 24px;
+        }
+
+        header h1 {
+            font-size: 32px;
+            font-weight: 700;
+            letter-spacing: -0.5px;
+            color: var(--color-black);
+        }
+
+        header p {
+            color: var(--color-text-muted);
+            font-size: 14px;
+            margin-top: 6px;
+        }
+
+        /* Series Tabs */
+        .series-tabs {
+            display: inline-flex;
+            gap: 8px;
+            background: #e5e5ea;
+            padding: 6px;
+            border-radius: 999px;
+            margin-top: 18px;
+            flex-wrap: wrap;
+            justify-content: center;
+        }
+
+        .series-tab {
+            border: none;
+            background: transparent;
+            color: var(--color-text-muted);
+            padding: 9px 22px;
+            border-radius: 999px;
+            font-size: 14.5px;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+
+        .series-tab:hover {
+            color: var(--color-black);
+        }
+
+        .series-tab.active {
+            background: var(--color-black);
+            color: #ffffff;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.15);
+        }
+
+        /* Cards & Sections */
+        .section-card {
+            background-color: var(--color-surface);
+            border: 1px solid var(--color-border);
+            border-radius: 16px;
+            padding: 28px;
+            margin-bottom: 20px;
+            box-shadow: 0 2px 12px rgba(0, 0, 0, 0.02);
+            transition: border-color 0.2s;
+        }
+
+        .section-card:hover {
+            border-color: #b0b0b0;
+        }
+
+        .section-title {
+            font-size: 18px;
+            font-weight: 700;
+            margin-bottom: 20px;
+            color: var(--color-black);
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .step-badge {
+            background-color: var(--color-black);
+            color: #ffffff;
+            width: 26px;
+            height: 26px;
+            border-radius: 50%;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 12px;
+            font-weight: 700;
+            flex-shrink: 0;
+        }
+
+        /* Grids & Spacing */
+        .grid-2,
+        .grid-3 {
+            display: grid;
+            gap: 12px;
+        }
+        .grid-2 { grid-template-columns: repeat(2, 1fr); }
+        .grid-3 { grid-template-columns: repeat(3, 1fr); }
+
+        .mt-18 { margin-top: 18px; }
+        .mb-18 { margin-bottom: 18px; }
+
+        /* Selectable Option Buttons */
+        .select-btn {
+            background: #fafafa;
+            border: 1.5px solid var(--color-border);
+            border-radius: 12px;
+            padding: 14px 16px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            color: var(--color-text);
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            min-height: 68px;
+            user-select: none;
+        }
+
+        .select-btn:hover {
+            background: #f0f0f0;
+            border-color: #999999;
+        }
+
+        .select-btn.active {
+            border-color: var(--color-brand);
+            background: var(--color-surface);
+            font-weight: 700;
+            box-shadow: 0 0 0 1px var(--color-brand);
+        }
+
+        .select-btn .btn-title {
+            font-size: 14.5px;
+        }
+
+        .select-btn .price-sub {
+            font-size: 12.5px;
+            color: var(--color-text-muted);
+            margin-top: 4px;
+            font-weight: normal;
+        }
+
+        .select-btn.active .price-sub {
+            color: var(--color-brand);
+            font-weight: 600;
+        }
+
+        .select-btn .price-sub.is-success {
+            color: var(--color-success);
+            font-weight: 700;
+        }
+
+        .select-btn .price-sub.is-brand {
+            color: var(--color-brand);
+            font-weight: 600;
+        }
+
+        /* Form Controls */
+        .form-group {
+            margin-bottom: 16px;
+        }
+
+        .form-group:last-child,
+        .form-group.no-margin {
+            margin-bottom: 0;
+        }
+
+        label {
+            display: block;
+            font-size: 13.5px;
+            color: var(--color-text-muted);
+            margin-bottom: 6px;
+            font-weight: 600;
+        }
+
+        .label-dark   { color: var(--color-black); font-weight: 700; }
+        .label-brand  { color: var(--color-brand); font-weight: 700; }
+        .label-danger { color: var(--color-danger); font-weight: 700; }
+        .label-gold   { color: var(--color-gold-dark); font-weight: 700; }
+
+        select,
+        input[type="number"],
+        input[type="text"],
+        textarea {
+            width: 100%;
+            padding: 12px 16px;
+            border-radius: 10px;
+            border: 1.5px solid var(--color-border);
+            background-color: var(--color-surface);
+            color: var(--color-text);
+            font-size: 14.5px;
+            outline: none;
+            transition: border-color 0.2s, box-shadow 0.2s;
+        }
+
+        textarea {
+            resize: vertical;
+            min-height: 70px;
+        }
+
+        select:focus,
+        input[type="number"]:focus,
+        input[type="text"]:focus,
+        textarea:focus {
+            border-color: var(--color-brand);
+            box-shadow: 0 0 0 2px rgba(20, 40, 160, 0.12);
+        }
+
+        input.is-invalid { border-color: var(--color-danger); }
+        input.is-valid   { border-color: var(--color-brand); }
+
+        .input-hint {
+            font-size: 12px;
+            color: var(--color-text-muted);
+            margin-top: 4px;
+        }
+
+        .sub-box {
+            padding: 16px;
+            border-radius: 12px;
+            margin-top: 14px;
+        }
+
+        .sub-box-gray {
+            background: #fafafa;
+            border: 1px solid #dddddd;
+        }
+
+        .sub-box-blue {
+            background: #f4f6fc;
+            border: 1px solid #d1dcfb;
+        }
+
+        .warning-text {
+            color: var(--color-danger);
+            font-size: 12.5px;
+            margin-top: 8px;
+            font-weight: 600;
+            background: #fdf2f2;
+            padding: 10px 14px;
+            border-radius: 8px;
+            border: 1px solid #f9c6c9;
+            border-left: 4px solid var(--color-danger);
+        }
+
+        /* Summary Panel */
+        .summary-panel {
+            position: sticky;
+            top: 24px;
+            background: var(--color-surface);
+            border: 1px solid var(--color-border);
+            border-radius: 20px;
+            padding: 28px;
+            box-shadow: 0 8px 30px rgba(0, 0, 0, 0.05);
+        }
+
+        .summary-title {
+            font-size: 20px;
+            font-weight: 700;
+            color: var(--color-black);
+            border-bottom: 1px solid var(--color-border);
+            padding-bottom: 14px;
+            margin-bottom: 18px;
+            text-align: center;
+        }
+
+        .summary-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 12px;
+            font-size: 14.5px;
+            color: #222222;
+        }
+
+        .summary-row.sub {
+            color: var(--color-text-muted);
+            font-size: 13.5px;
+        }
+
+        .summary-row .val {
+            font-weight: 700;
+            color: var(--color-black);
+        }
+
+        .text-strike {
+            text-decoration: line-through;
+            color: var(--color-text-muted) !important;
+        }
+
+        .text-danger { color: var(--color-danger); font-weight: 700; }
+        .text-gold   { color: var(--color-gold); font-weight: 700; }
+
+        .divider {
+            height: 1px;
+            background-color: var(--color-border);
+            margin: 16px 0;
+        }
+
+        .benefit-bar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin: 10px 0 6px;
+            font-size: 12.5px;
+            color: var(--color-text-muted);
+        }
+
+        .benefit-bar strong {
+            color: var(--color-black);
+        }
+
+        .badge-save {
+            background-color: #fff9e6;
+            color: var(--color-gold-dark);
+            border: 1px solid #ffe699;
+            padding: 3px 10px;
+            border-radius: 20px;
+            font-size: 11.5px;
+            font-weight: 700;
+        }
+
+        .net-price-box {
+            background: #f4f6fc;
+            border: 1px solid #d1dcfb;
+            border-radius: 14px;
+            padding: 18px;
+            text-align: center;
+            margin: 18px 0;
+        }
+
+        .net-price-label {
+            font-size: 12px;
+            color: var(--color-brand);
+            text-transform: uppercase;
+            letter-spacing: 0.8px;
+            font-weight: 700;
+        }
+
+        .net-price-val {
+            font-size: 34px;
+            font-weight: 800;
+            color: var(--color-brand);
+            margin: 4px 0;
+        }
+
+        .net-price-desc {
+            font-size: 12px;
+            color: #4361ee;
+        }
+
+        .installment-box {
+            background: #f0f8f4;
+            border: 1px solid #cce8d9;
+            border-radius: 14px;
+            padding: 14px;
+            text-align: center;
+        }
+
+        .installment-label {
+            font-size: 12px;
+            color: var(--color-success);
+            font-weight: 700;
+        }
+
+        .installment-val {
+            font-size: 24px;
+            font-weight: 800;
+            color: #025737;
+            margin-top: 2px;
+        }
+
+        .installment-unit {
+            font-size: 15px;
+            font-weight: normal;
+        }
+
+        /* Summary Extra Boxes */
+        .summary-note-box {
+            border-radius: 12px;
+            padding: 12px;
+            margin-top: 14px;
+            font-size: 12.5px;
+        }
+
+        .summary-offer-box {
+            background: #fff9e6;
+            border: 1px dashed var(--color-gold);
+        }
+
+        .summary-offer-title {
+            font-weight: 700;
+            color: var(--color-gold-dark);
+            margin-bottom: 4px;
+        }
+
+        .summary-offer-text {
+            color: var(--color-text);
+            white-space: pre-line;
+            line-height: 1.5;
+        }
+
+        .summary-emp-box {
+            background: #fafafa;
+            border: 1px dashed var(--color-brand);
+        }
+
+        .summary-emp-title {
+            font-weight: 700;
+            color: var(--color-brand);
+            margin-bottom: 2px;
+        }
+
+        .summary-emp-phone {
+            color: var(--color-black);
+            font-weight: 600;
+            margin-top: 2px;
+        }
+
+        .disclaimer-box {
+            margin-top: 14px;
+            padding-top: 12px;
+            border-top: 1px dashed var(--color-border);
+            font-size: 11px;
+            color: var(--color-text-muted);
+            line-height: 1.5;
+            text-align: center;
+        }
+
+        /* Action Buttons */
+        .action-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 8px;
+            margin-top: 12px;
+        }
+
+        .btn-action {
+            color: #ffffff;
+            border: none;
+            padding: 12px;
+            border-radius: 10px;
+            cursor: pointer;
+            font-weight: 700;
+            font-size: 13.5px;
+            transition: opacity 0.2s;
+        }
+
+        .btn-action:hover {
+            opacity: 0.9;
+        }
+
+        .btn-save  { background-color: var(--color-brand); }
+        .btn-share { background-color: var(--color-success); }
+
+        .btn-reset {
+            width: 100%;
+            margin-top: 12px;
+            padding: 12px;
+            background-color: #f5f5f5;
+            border: 1px solid #cccccc;
+            color: #333333;
+            border-radius: 10px;
+            cursor: pointer;
+            font-weight: 700;
+            font-size: 13.5px;
+            transition: all 0.2s;
+        }
+
+        .btn-reset:hover {
+            background-color: var(--color-black);
+            color: #ffffff;
+            border-color: var(--color-black);
+        }
+
+        .is-hidden {
+            display: none !important;
+        }
+
+        /* Mobile Responsive */
+        @media (max-width: 992px) {
+            body { padding: 12px; }
+            .container { grid-template-columns: 1fr; gap: 16px; }
+            .summary-panel { position: static; padding: 20px; }
+            .grid-3, .grid-2 { grid-template-columns: 1fr; }
+            header h1 { font-size: 24px; }
+            .section-card { padding: 18px; }
+        }
+    </style>
+</head>
+<body>
+
+    <header>
+        <h1>Pre-Order Offer &amp; Price Calculator</h1>
+        <p><span id="header-series-title">Galaxy Z Series</span> | Samsung Experience Store</p>
+
+        <!-- แถบเลือกซีรีส์ -->
+        <div class="series-tabs" id="series-tabs"></div>
+    </header>
+
+    <div class="container">
+        <!-- Left Column: Input Selection -->
+        <div class="selection-panel">
+
+            <!-- 1. Model & Storage -->
+            <div class="section-card">
+                <div class="section-title"><span class="step-badge">1</span> รุ่นและความจุ</div>
+                <div class="grid-3" id="model-container"></div>
+
+                <label class="mt-18">เลือกขนาดความจุ (Storage):</label>
+                <div class="grid-3" id="storage-container"></div>
+            </div>
+
+            <!-- 2. Promotions & Trade-Up -->
+            <div class="section-card">
+                <div class="section-title"><span class="step-badge">2</span> สิทธิพิเศษและโปรโมชั่น (Promotions &amp; Trade-Up)</div>
+
+                <label>2.1 สิทธิ์ลงทะเบียนความสนใจล่วงหน้า (Handraiser):</label>
+                <div class="grid-2 mb-18">
+                    <div class="select-btn active" id="btn-hr-no">
+                        <div class="btn-title">❌ ไม่ได้ลงทะเบียนล่วงหน้า</div>
+                        <div class="price-sub">ไม่มีของแถมเพิ่มเติม</div>
+                    </div>
+                    <div class="select-btn" id="btn-hr-yes">
+                        <div class="btn-title">🎁 รับสิทธิ์ Handraiser</div>
+                        <div class="price-sub" id="hr-subtext"></div>
+                    </div>
+                </div>
+
+                <label>2.2 โปรโมชั่นส่วนลดพิเศษ &amp; เก่าแลกใหม่ (Trade-Up):</label>
+                <div class="grid-2">
+                    <div class="select-btn active" id="btn-promo-notrade">
+                        <div class="btn-title">📦 ไม่นำเครื่องเก่ามาแลก</div>
+                        <div class="price-sub" id="sub-notrade"></div>
+                    </div>
+                    <div class="select-btn" id="btn-promo-trade">
+                        <div class="btn-title">🔄 นำเครื่องเก่ามาแลก (Trade-Up)</div>
+                        <div class="price-sub is-success" id="sub-trade"></div>
+                    </div>
+                </div>
+
+                <div id="tradeup-input-box" class="sub-box sub-box-gray is-hidden">
+                    <label for="old-phone-val" class="label-dark">💰 ระบุมูลค่าประเมินรับซื้อเครื่องเก่า (บาท):</label>
+                    <input type="number" id="old-phone-val" min="0" step="100" placeholder="ระบุราคาประเมินเครื่องเก่า...">
+                    <div id="trade-warning" class="warning-text is-hidden">
+                        ⚠️ กรุณาระบุมูลค่าเครื่องเก่ามากกว่า 0 บาท เพื่อรับสิทธิ์ส่วนลดเพิ่ม Trade-Up
+                    </div>
+                    <div id="trade-normal-desc" class="input-hint">
+                        *ระบบนำส่วนลด Top-up และมูลค่าเครื่องเก่า หักลดในราคาสุทธิให้อัตโนมัติ
+                    </div>
+                </div>
+            </div>
+
+            <!-- 3. Purchase Type -->
+            <div class="section-card">
+                <div class="section-title"><span class="step-badge">3</span> ประเภทการซื้อ</div>
+                <div class="grid-2">
+                    <div class="select-btn active" id="btn-type-normal">
+                        <div class="btn-title">📦 เครื่องเปล่า</div>
+                        <div class="price-sub">ราคาเครื่องปกติ</div>
+                    </div>
+                    <div class="select-btn" id="btn-type-package">
+                        <div class="btn-title">📶 เครื่องพร้อมแพ็กเกจ</div>
+                        <div class="price-sub is-brand">รับส่วนลดค่าเครื่องจากแพ็กเกจพิเศษ</div>
+                    </div>
+                </div>
+
+                <div id="package-input-box" class="sub-box sub-box-blue is-hidden">
+                    <label for="package-discount-val" class="label-brand">🏷️ ระบุส่วนลดจากแพ็กเกจรายเดือน (บาท):</label>
+                    <input type="number" id="package-discount-val" min="0" step="100" placeholder="ระบุจำนวนเงินส่วนลดแพ็กเกจ...">
+                    <div class="input-hint">*ระบบจะนำส่วนลดแพ็กเกจนี้ไปหักลดจากราคาสุทธิให้อัตโนมัติทันที</div>
+                </div>
+            </div>
+
+            <!-- 4. Branch Extra Discount -->
+            <div class="section-card">
+                <div class="section-title"><span class="step-badge">4</span> ส่วนลดพิเศษเพิ่มเติมเฉพาะสาขา</div>
+                <div class="form-group no-margin">
+                    <label for="branch-discount-val" class="label-danger">🏷️ ระบุจำนวนเงินส่วนลดพิเศษจากสาขา (บาท):</label>
+                    <input type="number" id="branch-discount-val" min="0" step="100" placeholder="ระบุมูลค่าส่วนลดพิเศษเฉพาะสาขามอบให้ลูกค้า...">
+                    <div class="input-hint">*ส่วนลดนี้จะถูกนำไปหักลบในราคาสุทธิทันที</div>
+                </div>
+            </div>
+
+            <!-- 5. Ecosystem Add-ons -->
+            <div class="section-card">
+                <div class="section-title"><span class="step-badge">5</span> แลกซื้ออุปกรณ์เสริม Ecosystem (รับส่วนลด 30%)</div>
+
+                <div class="form-group">
+                    <label for="watch-select">Galaxy Watch (ลด 30%):</label>
+                    <select id="watch-select">
+                        <option value="0">ไม่รับ Galaxy Watch</option>
+                        <option value="25900">Watch Ultra2 - ราคาปกติ 25,900.- (ลดเหลือ 18,130.-)</option>
+                        <option value="14900">Watch9 (44 mm) - ราคาปกติ 14,900.- (ลดเหลือ 10,430.-)</option>
+                        <option value="12900">Watch9 (40 mm) - ราคาปกติ 12,900.- (ลดเหลือ 9,030.-)</option>
+                    </select>
+                </div>
+
+                <div class="form-group no-margin">
+                    <label for="buds-select">Galaxy Buds (ลด 30%):</label>
+                    <select id="buds-select">
+                        <option value="0">ไม่รับ Galaxy Buds</option>
+                        <option value="7990">Buds4 Pro - ราคาปกติ 7,990.- (ลดเหลือ 5,593.-)</option>
+                        <option value="5990">Buds4 - ราคาปกติ 5,990.- (ลดเหลือ 4,193.-)</option>
+                        <option value="4290">Buds3 FE - ราคาปกติ 4,290.- (ลดเหลือ 3,003.-)</option>
+                    </select>
+                </div>
+            </div>
+
+            <!-- 6. Custom Offer -->
+            <div class="section-card">
+                <div class="section-title"><span class="step-badge">6</span> ข้อเสนอพิเศษเพิ่มเติม (ของแถม / Cashback)</div>
+                <div class="form-group no-margin">
+                    <label for="custom-offer-text" class="label-gold">🎁 ระบุข้อเสนอพิเศษหรือของแถมจากทางสาขา:</label>
+                    <textarea id="custom-offer-text" rows="2" placeholder="เช่น ฟรีเคสใสแท้, ติดฟิล์มกันรอยหน้าจอ, รับ Cashback จากบัตรเครดิตที่ร่วมรายการ 5%..."></textarea>
+                    <div class="input-hint">*ข้อความนี้จะแสดงในกล่องข้อเสนอพิเศษบนใบสรุปยอดด้านขวา</div>
+                </div>
+            </div>
+
+            <!-- 7. Samsung Care+ -->
+            <div class="section-card">
+                <div class="section-title"><span class="step-badge">7</span> ความคุ้มครอง Samsung Care+</div>
+                <div class="grid-3" id="care-container"></div>
+            </div>
+
+            <!-- 8. Employee Contact -->
+            <div class="section-card">
+                <div class="section-title"><span class="step-badge">8</span> พนักงานผู้ดูแล (สำหรับลูกค้าติดต่อกลับ)</div>
+                <div class="grid-3">
+                    <div class="form-group no-margin">
+                        <label for="emp-name">ชื่อพนักงาน:</label>
+                        <input type="text" id="emp-name" placeholder="ระบุชื่อพนักงาน...">
+                    </div>
+                    <div class="form-group no-margin">
+                        <label for="emp-branch">สาขา:</label>
+                        <input type="text" id="emp-branch" placeholder="ระบุสาขา...">
+                    </div>
+                    <div class="form-group no-margin">
+                        <label for="emp-phone">เบอร์โทรศัพท์:</label>
+                        <input type="text" id="emp-phone" placeholder="ระบุเบอร์โทร...">
+                    </div>
+                </div>
+            </div>
+
+        </div>
+
+        <!-- Right Column: Summary & Actions -->
+        <aside>
+            <div class="summary-panel" id="capture-area">
+                <div class="summary-title">สรุปข้อเสนอและความคุ้มค่า</div>
+
+                <div class="summary-row">
+                    <span>ราคาเครื่องเปล่า <span id="sum-model-name"></span>:</span>
+                    <span class="val" id="sum-phone-price">0 ฿</span>
+                </div>
+                <div class="summary-row sub is-hidden" id="row-watch-full">
+                    <span>ราคาปกติ Galaxy Watch:</span>
+                    <span id="sum-watch-full">0 ฿</span>
+                </div>
+                <div class="summary-row sub is-hidden" id="row-buds-full">
+                    <span>ราคาปกติ Galaxy Buds:</span>
+                    <span id="sum-buds-full">0 ฿</span>
+                </div>
+                <div class="summary-row sub is-hidden" id="row-care">
+                    <span>Samsung Care+:</span>
+                    <span id="sum-care">0 ฿</span>
+                </div>
+
+                <div class="divider"></div>
+
+                <div class="summary-row">
+                    <span>ราคาเต็มรวมทั้งหมด:</span>
+                    <span class="val text-strike" id="sum-full-total">0 ฿</span>
+                </div>
+
+                <!-- Discounts Breakdown -->
+                <div class="summary-row sub is-hidden" id="row-package-disc">
+                    <span>- ส่วนลดเครื่องพร้อมแพ็กเกจ:</span>
+                    <span class="text-danger" id="sum-package-disc">-0 ฿</span>
+                </div>
+                <div class="summary-row sub is-hidden" id="row-branch-disc">
+                    <span>- ส่วนลดพิเศษเฉพาะสาขา:</span>
+                    <span class="text-danger" id="sum-branch-disc">-0 ฿</span>
+                </div>
+                <div class="summary-row sub is-hidden" id="row-prebook-disc">
+                    <span>- ส่วนลดพิเศษ / Pre-booking:</span>
+                    <span class="text-danger" id="sum-prebook-disc">-0 ฿</span>
+                </div>
+                <div class="summary-row sub is-hidden" id="row-tradeup-topup">
+                    <span>- ส่วนลดเพิ่ม Trade-Up:</span>
+                    <span class="text-danger" id="sum-tradeup-topup">-0 ฿</span>
+                </div>
+                <div class="summary-row sub is-hidden" id="row-old-phone">
+                    <span>- มูลค่าประเมินเครื่องเก่า:</span>
+                    <span class="text-danger" id="sum-old-phone">-0 ฿</span>
+                </div>
+                <div class="summary-row sub is-hidden" id="row-eco-disc">
+                    <span>- ส่วนลด Ecosystem 30%:</span>
+                    <span class="text-danger" id="sum-eco-disc">-0 ฿</span>
+                </div>
+
+                <div class="divider"></div>
+
+                <div class="summary-row">
+                    <span class="text-danger">ส่วนลดที่ได้รับ:</span>
+                    <span class="val text-danger" id="sum-total-discount">-0 ฿</span>
+                </div>
+
+                <div class="summary-row">
+                    <span class="text-gold">+ ฟรีของแถม (Adapter):</span>
+                    <span class="val text-gold" id="sum-freebie-val">+0 ฿</span>
+                </div>
+
+                <div class="benefit-bar">
+                    <span>มูลค่าส่วนลดรวม: <strong id="sum-total-benefit">0 ฿</strong></span>
+                    <span class="badge-save" id="sum-percent-badge">ประหยัดรวม 0%</span>
+                </div>
+
+                <div class="net-price-box">
+                    <div class="net-price-label">ราคาสุทธิที่ลูกค้าต้องชำระ</div>
+                    <div class="net-price-val" id="sum-net-price">0 ฿</div>
+                    <div class="net-price-desc">ราคารวมเครื่องและอุปกรณ์เสริมที่เลือก</div>
+                </div>
+
+                <div class="installment-box">
+                    <div class="installment-label">⚡ ผ่อน 0% นาน 10 เดือน (ผ่านบัตรที่ร่วมรายการ)</div>
+                    <div class="installment-val" id="sum-installment">
+                        0 <span class="installment-unit">฿ / เดือน</span>
+                    </div>
+                </div>
+
+                <!-- Custom Offer Box -->
+                <div id="summary-custom-offer-box" class="summary-note-box summary-offer-box is-hidden">
+                    <div class="summary-offer-title">🎁 ข้อเสนอพิเศษเพิ่มเติมจากทางสาขา</div>
+                    <div class="summary-offer-text" id="sum-custom-offer"></div>
+                </div>
+
+                <!-- Employee Info Box -->
+                <div id="summary-emp-box" class="summary-note-box summary-emp-box is-hidden">
+                    <div class="summary-emp-title">👨‍💼 พนักงานผู้ดูแลข้อเสนอ</div>
+                    <div id="sum-emp-details">พนักงาน: - | สาขา: -</div>
+                    <div class="summary-emp-phone" id="sum-emp-phone">เบอร์โทร: -</div>
+                </div>
+
+                <div class="disclaimer-box">
+                    *หมายเหตุ: ราคาสินค้าและข้อส่งเสริมการขายนี้มีผลเฉพาะ ณ เวลาที่เสนอราคา และอาจมีการเปลี่ยนแปลงโดยไม่ต้องแจ้งให้ทราบล่วงหน้า
+                </div>
+            </div>
+
+            <div class="action-grid">
+                <button type="button" class="btn-action btn-save" id="btn-save-img">📷 บันทึกรูปภาพ</button>
+                <button type="button" class="btn-action btn-share" id="btn-share-img">📤 แชร์ข้อเสนอ</button>
+            </div>
+
+            <button type="button" class="btn-reset" id="btn-reset">🔄 Clear ข้อมูลทั้งหมด</button>
+        </aside>
+    </div>
+
+    <script>
+        /* =====================================================================
+           1. Configuration & Series Catalog
+           - prebookDisc: ส่วนลดเงินสดกรณีไม่ Trade-Up
+           - tradeupCashDisc: ส่วนลดเงินสดกรณีเลือก Trade-Up
+           - tradeupBonus: ส่วนลด On-Top Trade-Up (เมื่อระบุราคาเครื่องเก่า > 0)
+        ===================================================================== */
+        const ECOSYSTEM_DISCOUNT_RATE = 0.30;
+        const INSTALLMENT_MONTHS = 10;
+        const DEFAULT_TRADEUP_VALUE = 5000;
+        const DEFAULT_PACKAGE_DISCOUNT = 3000;
+        const EXPORT_FILENAME = 'Samsung-Galaxy-PreOrder-Offer.png';
+
+        const SERIES_CATALOG = {
+            ZSeries: {
+                title: 'Galaxy Z Series',
+                models: {
+                    Fold8Ultra: {
+                        name: 'Z Fold8 Ultra',
+                        defaultStorageIndex: 1, // 512 GB
+                        adapterName: 'Power Adapter 45W',
+                        adapterValue: 1090,
+                        storage: [
+                            { cap: '256 GB', price: 69900, prebookDisc: 1000, tradeupCashDisc: 1000, tradeupBonus: 8000 },
+                            { cap: '512 GB', price: 77900, prebookDisc: 5000, tradeupCashDisc: 5000, tradeupBonus: 8000 },
+                            { cap: '1 TB',   price: 93900, prebookDisc: 5000, tradeupCashDisc: 5000, tradeupBonus: 11000 }
+                        ],
+                        care: [
+                            { label: 'ไม่รับ Care+',          price: 0 },
+                            { label: 'คุ้มครองอุบัติเหตุ 1 ปี', price: 5299 },
+                            { label: 'คุ้มครองอุบัติเหตุ 2 ปี', price: 8899 }
+                        ]
+                    },
+                    Fold8: {
+                        name: 'Z Fold8',
+                        defaultStorageIndex: 1, // 512 GB
+                        adapterName: 'Power Adapter 45W',
+                        adapterValue: 1090,
+                        storage: [
+                            { cap: '256 GB', price: 61900, prebookDisc: 1000, tradeupCashDisc: 1000, tradeupBonus: 8000 },
+                            { cap: '512 GB', price: 69900, prebookDisc: 5000, tradeupCashDisc: 5000, tradeupBonus: 8000 },
+                            { cap: '1 TB',   price: 85900, prebookDisc: 5000, tradeupCashDisc: 5000, tradeupBonus: 11000 }
+                        ],
+                        care: [
+                            { label: 'ไม่รับ Care+',          price: 0 },
+                            { label: 'คุ้มครองอุบัติเหตุ 1 ปี', price: 5299 },
+                            { label: 'คุ้มครองอุบัติเหตุ 2 ปี', price: 8899 }
+                        ]
+                    },
+                    Flip8: {
+                        name: 'Z Flip8',
+                        defaultStorageIndex: 0, // 256 GB
+                        adapterName: 'Power Adapter 25W',
+                        adapterValue: 690,
+                        storage: [
+                            { cap: '256 GB', price: 42900, prebookDisc: 8000, tradeupCashDisc: 1000, tradeupBonus: 8000 },
+                            { cap: '512 GB', price: 50900, prebookDisc: 8000, tradeupCashDisc: 1000, tradeupBonus: 8000 }
+                        ],
+                        care: [
+                            { label: 'ไม่รับ Care+',          price: 0 },
+                            { label: 'คุ้มครองอุบัติเหตุ 1 ปี', price: 3399 },
+                            { label: 'คุ้มครองอุบัติเหตุ 2 ปี', price: 5299 }
+                        ]
+                    }
+                }
+            },
+            SSeries: {
+                title: 'Galaxy S Series',
+                models: {
+                    S27Ultra: {
+                        name: 'S27 Ultra',
+                        defaultStorageIndex: 1,
+                        adapterName: 'Power Adapter 45W',
+                        adapterValue: 1090,
+                        storage: [
+                            { cap: '256 GB', price: 46900, prebookDisc: 2000, tradeupCashDisc: 2000, tradeupBonus: 5000 },
+                            { cap: '512 GB', price: 52900, prebookDisc: 4000, tradeupCashDisc: 4000, tradeupBonus: 6000 },
+                            { cap: '1 TB',   price: 62900, prebookDisc: 4000, tradeupCashDisc: 4000, tradeupBonus: 8000 }
+                        ],
+                        care: [
+                            { label: 'ไม่รับ Care+',          price: 0 },
+                            { label: 'คุ้มครองอุบัติเหตุ 1 ปี', price: 3999 },
+                            { label: 'คุ้มครองอุบัติเหตุ 2 ปี', price: 6999 }
+                        ]
+                    },
+                    S27Plus: {
+                        name: 'S27+',
+                        defaultStorageIndex: 0,
+                        adapterName: 'Power Adapter 45W',
+                        adapterValue: 1090,
+                        storage: [
+                            { cap: '256 GB', price: 36900, prebookDisc: 2000, tradeupCashDisc: 2000, tradeupBonus: 4000 },
+                            { cap: '512 GB', price: 41900, prebookDisc: 3000, tradeupCashDisc: 3000, tradeupBonus: 5000 }
+                        ],
+                        care: [
+                            { label: 'ไม่รับ Care+',          price: 0 },
+                            { label: 'คุ้มครองอุบัติเหตุ 1 ปี', price: 3399 },
+                            { label: 'คุ้มครองอุบัติเหตุ 2 ปี', price: 5299 }
+                        ]
+                    },
+                    S27: {
+                        name: 'S27',
+                        defaultStorageIndex: 0,
+                        adapterName: 'Power Adapter 25W',
+                        adapterValue: 690,
+                        storage: [
+                            { cap: '256 GB', price: 29900, prebookDisc: 2000, tradeupCashDisc: 2000, tradeupBonus: 3000 },
+                            { cap: '512 GB', price: 34900, prebookDisc: 3000, tradeupCashDisc: 3000, tradeupBonus: 4000 }
+                        ],
+                        care: [
+                            { label: 'ไม่รับ Care+',          price: 0 },
+                            { label: 'คุ้มครองอุบัติเหตุ 1 ปี', price: 2999 },
+                            { label: 'คุ้มครองอุบัติเหตุ 2 ปี', price: 4599 }
+                        ]
+                    }
+                }
+            },
+// เพิ่ม Galaxy A Series
+    ASeries: {
+        title: 'Galaxy A Series',
+        models: {
+            A57: {
+                name: 'Galaxy A57 5G',
+                defaultStorageIndex: 0, // 0 = เลือกความจุแรกเป็นค่าเริ่มต้น
+                adapterName: 'Power Adapter 25W',
+                adapterValue: 690,
+                storage: [
+                    { cap: '128 GB', price: 13999, prebookDisc: 1000, tradeupCashDisc: 1000, tradeupBonus: 2000 },
+                    { cap: '256 GB', price: 15999, prebookDisc: 1000, tradeupCashDisc: 1000, tradeupBonus: 2000 }
+                ],
+                care: [
+                    { label: 'ไม่รับ Care+',          price: 0 },
+                    { label: 'คุ้มครองอุบัติเหตุ 1 ปี', price: 1499 },
+                    { label: 'คุ้มครองอุบัติเหตุ 2 ปี', price: 2499 }
+                ]
+            },
+            A37: {
+                name: 'Galaxy A37 5G',
+                defaultStorageIndex: 0,
+                adapterName: 'Power Adapter 25W',
+                adapterValue: 690,
+                storage: [
+                    { cap: '128 GB', price: 11999, prebookDisc: 500, tradeupCashDisc: 500, tradeupBonus: 1500 },
+                    { cap: '256 GB', price: 13999, prebookDisc: 500, tradeupCashDisc: 500, tradeupBonus: 1500 }
+                ],
+                care: [
+                    { label: 'ไม่รับ Care+',          price: 0 },
+                    { label: 'คุ้มครองอุบัติเหตุ 1 ปี', price: 1299 },
+                    { label: 'คุ้มครองอุบัติเหตุ 2 ปี', price: 2199 }
+                ]
+            }
+        }
+    },
+
+    // เพิ่ม Galaxy Tab Series
+    TabSeries: {
+        title: 'Galaxy Tab Series',
+        models: {
+            TabS11Ultra: {
+                name: 'Tab S11 Ultra',
+                defaultStorageIndex: 0,
+                adapterName: 'Power Adapter 45W',
+                adapterValue: 1090,
+                storage: [
+                    { cap: '256 GB (Wi-Fi)', price: 43900, prebookDisc: 3000, tradeupCashDisc: 3000, tradeupBonus: 5000 },
+                    { cap: '512 GB (5G)',    price: 51900, prebookDisc: 4000, tradeupCashDisc: 4000, tradeupBonus: 6000 }
+                ],
+                care: [
+                    { label: 'ไม่รับ Care+',          price: 0 },
+                    { label: 'คุ้มครองอุบัติเหตุ 1 ปี', price: 3999 },
+                    { label: 'คุ้มครองอุบัติเหตุ 2 ปี', price: 6599 }
+                ]
+            }
+        }
+    }
+};
+        
+
+        /* =====================================================================
+           2. Application State
+        ===================================================================== */
+        const state = {
+            seriesKey: Object.keys(SERIES_CATALOG)[0],
+            modelKey: '',
+            storageIndex: 0,
+            careIndex: 0,
+            purchaseType: 'normal',
+            isHandraiser: false,
+            isTradeUp: false
+        };
+
+        /* =====================================================================
+           3. DOM References
+        ===================================================================== */
+        const el = {
+            headerSeriesTitle:    document.getElementById('header-series-title'),
+            seriesTabs:           document.getElementById('series-tabs'),
+            modelContainer:       document.getElementById('model-container'),
+            storageContainer:     document.getElementById('storage-container'),
+            careContainer:        document.getElementById('care-container'),
+
+            btnHrNo:              document.getElementById('btn-hr-no'),
+            btnHrYes:             document.getElementById('btn-hr-yes'),
+            hrSubtext:            document.getElementById('hr-subtext'),
+
+            btnPromoNoTrade:      document.getElementById('btn-promo-notrade'),
+            btnPromoTrade:        document.getElementById('btn-promo-trade'),
+            subNoTrade:           document.getElementById('sub-notrade'),
+            subTrade:             document.getElementById('sub-trade'),
+
+            tradeupInputBox:      document.getElementById('tradeup-input-box'),
+            oldPhoneInput:        document.getElementById('old-phone-val'),
+            tradeWarning:         document.getElementById('trade-warning'),
+            tradeNormalDesc:      document.getElementById('trade-normal-desc'),
+
+            btnTypeNormal:        document.getElementById('btn-type-normal'),
+            btnTypePackage:       document.getElementById('btn-type-package'),
+            packageInputBox:      document.getElementById('package-input-box'),
+            packageDiscountInput: document.getElementById('package-discount-val'),
+            branchDiscountInput:  document.getElementById('branch-discount-val'),
+
+            watchSelect:          document.getElementById('watch-select'),
+            budsSelect:           document.getElementById('buds-select'),
+            customOfferInput:     document.getElementById('custom-offer-text'),
+
+            empNameInput:         document.getElementById('emp-name'),
+            empBranchInput:       document.getElementById('emp-branch'),
+            empPhoneInput:        document.getElementById('emp-phone'),
+
+            captureArea:          document.getElementById('capture-area'),
+            btnSaveImg:           document.getElementById('btn-save-img'),
+            btnShareImg:          document.getElementById('btn-share-img'),
+            btnReset:             document.getElementById('btn-reset'),
+
+            sumModelName:         document.getElementById('sum-model-name'),
+            sumPhonePrice:        document.getElementById('sum-phone-price'),
+            rowWatchFull:         document.getElementById('row-watch-full'),
+            sumWatchFull:         document.getElementById('sum-watch-full'),
+            rowBudsFull:          document.getElementById('row-buds-full'),
+            sumBudsFull:          document.getElementById('sum-buds-full'),
+            rowCare:              document.getElementById('row-care'),
+            sumCare:              document.getElementById('sum-care'),
+            sumFullTotal:         document.getElementById('sum-full-total'),
+
+            rowPackageDisc:       document.getElementById('row-package-disc'),
+            sumPackageDisc:       document.getElementById('sum-package-disc'),
+            rowBranchDisc:        document.getElementById('row-branch-disc'),
+            sumBranchDisc:        document.getElementById('sum-branch-disc'),
+            rowPrebookDisc:       document.getElementById('row-prebook-disc'),
+            sumPrebookDisc:       document.getElementById('sum-prebook-disc'),
+            rowTradeupTopup:      document.getElementById('row-tradeup-topup'),
+            sumTradeupTopup:      document.getElementById('sum-tradeup-topup'),
+            rowOldPhone:          document.getElementById('row-old-phone'),
+            sumOldPhone:          document.getElementById('sum-old-phone'),
+            rowEcoDisc:           document.getElementById('row-eco-disc'),
+            sumEcoDisc:           document.getElementById('sum-eco-disc'),
+
+            sumTotalDiscount:     document.getElementById('sum-total-discount'),
+            sumFreebieVal:        document.getElementById('sum-freebie-val'),
+            sumTotalBenefit:      document.getElementById('sum-total-benefit'),
+            sumPercentBadge:      document.getElementById('sum-percent-badge'),
+            sumNetPrice:          document.getElementById('sum-net-price'),
+            sumInstallment:       document.getElementById('sum-installment'),
+
+            summaryOfferBox:      document.getElementById('summary-custom-offer-box'),
+            sumCustomOffer:       document.getElementById('sum-custom-offer'),
+            summaryEmpBox:        document.getElementById('summary-emp-box'),
+            sumEmpDetails:        document.getElementById('sum-emp-details'),
+            sumEmpPhone:          document.getElementById('sum-emp-phone')
+        };
+
+        /* =====================================================================
+           4. Helpers
+        ===================================================================== */
+        const formatBaht = (num) => `${Math.round(num).toLocaleString()} ฿`;
+        const toggleVisible = (node, visible) => node.classList.toggle('is-hidden', !visible);
+
+        const getCurrentSeries  = () => SERIES_CATALOG[state.seriesKey];
+        const getCurrentModel   = () => getCurrentSeries().models[state.modelKey];
+        const getCurrentStorage = () => getCurrentModel().storage[state.storageIndex];
+        const getCurrentCare    = () => getCurrentModel().care[state.careIndex];
+
+        /* =====================================================================
+           5. Render Functions
+        ===================================================================== */
+        function renderSeriesTabs() {
+            el.seriesTabs.innerHTML = '';
+            Object.entries(SERIES_CATALOG).forEach(([key, series]) => {
+                const btn = document.createElement('button');
+                btn.type = 'button';
+                btn.className = `series-tab ${key === state.seriesKey ? 'active' : ''}`;
+                btn.textContent = series.title;
+                btn.addEventListener('click', () => selectSeries(key));
+                el.seriesTabs.appendChild(btn);
+            });
+        }
+
+        function renderModels() {
+            el.modelContainer.innerHTML = '';
+            Object.entries(getCurrentSeries().models).forEach(([key, product]) => {
+                const btn = document.createElement('div');
+                btn.className = `select-btn ${key === state.modelKey ? 'active' : ''}`;
+                btn.innerHTML = `<div class="btn-title">${product.name}</div>`;
+                btn.addEventListener('click', () => selectModel(key));
+                el.modelContainer.appendChild(btn);
+            });
+        }
+
+        function renderStorage() {
+            el.storageContainer.innerHTML = '';
+            getCurrentModel().storage.forEach((item, idx) => {
+                const btn = document.createElement('div');
+                btn.className = `select-btn ${idx === state.storageIndex ? 'active' : ''}`;
+                btn.innerHTML = `
+                    <div class="btn-title">${item.cap}</div>
+                    <div class="price-sub">${item.price.toLocaleString()}.-</div>
+                `;
+                btn.addEventListener('click', () => {
+                    state.storageIndex = idx;
+                    renderStorage();
+                    renderPromoText();
+                    calculate();
+                });
+                el.storageContainer.appendChild(btn);
+            });
+        }
+
+        function renderCare() {
+            el.careContainer.innerHTML = '';
+            getCurrentModel().care.forEach((item, idx) => {
+                const btn = document.createElement('div');
+                btn.className = `select-btn ${idx === state.careIndex ? 'active' : ''}`;
+                const subText = item.price > 0
+                    ? `+${item.price.toLocaleString()}.-`
+                    : 'ไม่ต้องการความคุ้มครอง';
+
+                btn.innerHTML = `
+                    <div class="btn-title">${item.label}</div>
+                    <div class="price-sub">${subText}</div>
+                `;
+                btn.addEventListener('click', () => {
+                    state.careIndex = idx;
+                    renderCare();
+                    calculate();
+                });
+                el.careContainer.appendChild(btn);
+            });
+        }
+
+        function renderPromoText() {
+            const model = getCurrentModel();
+            const storage = getCurrentStorage();
+
+            el.hrSubtext.textContent = `ฟรี ${model.adapterName} (${model.adapterValue.toLocaleString()}.-)`;
+
+            el.subNoTrade.textContent = storage.prebookDisc > 0
+                ? `รับส่วนลดพิเศษ ${storage.prebookDisc.toLocaleString()}.-`
+                : 'ไม่มีส่วนลด (ราคาปกติ)';
+
+            if (storage.tradeupCashDisc <= 1000) {
+                el.subTrade.textContent = `✨ รับส่วนลด ${storage.tradeupCashDisc.toLocaleString()} บาท + Trade-Up สูงสุด ${storage.tradeupBonus.toLocaleString()}.-`;
+            } else {
+                const combinedBonus = storage.tradeupCashDisc + storage.tradeupBonus;
+                el.subTrade.textContent = `✨ ลดคุ้ม 2 ต่อ! รวม ${combinedBonus.toLocaleString()} บาท + มูลค่าเครื่องเก่า`;
+            }
+        }
+
+        /* =====================================================================
+           6. State Actions
+        ===================================================================== */
+        function selectSeries(seriesKey) {
+            state.seriesKey = seriesKey;
+            el.headerSeriesTitle.textContent = SERIES_CATALOG[seriesKey].title;
+            renderSeriesTabs();
+
+            const firstModelKey = Object.keys(SERIES_CATALOG[seriesKey].models)[0];
+            selectModel(firstModelKey);
+        }
+
+        function selectModel(modelKey) {
+            state.modelKey = modelKey;
+            state.storageIndex = getCurrentModel().defaultStorageIndex || 0;
+            state.careIndex = 0;
+
+            renderModels();
+            renderStorage();
+            renderCare();
+            renderPromoText();
+            calculate();
+        }
+
+        function setPurchaseType(type) {
+            state.purchaseType = type;
+            const isPackage = type === 'package';
+
+            el.btnTypeNormal.classList.toggle('active', !isPackage);
+            el.btnTypePackage.classList.toggle('active', isPackage);
+            toggleVisible(el.packageInputBox, isPackage);
+
+            if (isPackage && el.packageDiscountInput.value === '') {
+                el.packageDiscountInput.value = DEFAULT_PACKAGE_DISCOUNT;
+            }
+            calculate();
+        }
+
+        function setHandraiser(enabled) {
+            state.isHandraiser = enabled;
+            el.btnHrNo.classList.toggle('active', !enabled);
+            el.btnHrYes.classList.toggle('active', enabled);
+            calculate();
+        }
+
+        function setTradeUp(enabled) {
+            state.isTradeUp = enabled;
+            el.btnPromoNoTrade.classList.toggle('active', !enabled);
+            el.btnPromoTrade.classList.toggle('active', enabled);
+            toggleVisible(el.tradeupInputBox, enabled);
+
+            if (enabled && el.oldPhoneInput.value === '') {
+                el.oldPhoneInput.value = DEFAULT_TRADEUP_VALUE;
+            }
+            calculate();
+        }
+
+        function updateCustomOffer() {
+            const text = el.customOfferInput.value.trim();
+            toggleVisible(el.summaryOfferBox, Boolean(text));
+            el.sumCustomOffer.textContent = text;
+        }
+
+        function updateEmployeeInfo() {
+            const name   = el.empNameInput.value.trim();
+            const branch = el.empBranchInput.value.trim();
+            const phone  = el.empPhoneInput.value.trim();
+            const hasAny = Boolean(name || branch || phone);
+
+            toggleVisible(el.summaryEmpBox, hasAny);
+            el.sumEmpDetails.textContent = `พนักงาน: ${name || '-'} | สาขา: ${branch || '-'}`;
+            el.sumEmpPhone.textContent   = `เบอร์โทร: ${phone || '-'}`;
+        }
+
+        function resetForm() {
+            el.packageDiscountInput.value = '';
+            el.branchDiscountInput.value = '';
+            el.watchSelect.value = '0';
+            el.budsSelect.value = '0';
+            el.customOfferInput.value = '';
+            el.oldPhoneInput.value = '';
+            el.empNameInput.value = '';
+            el.empBranchInput.value = '';
+            el.empPhoneInput.value = '';
+
+            updateCustomOffer();
+            updateEmployeeInfo();
+            setPurchaseType('normal');
+            setHandraiser(false);
+            setTradeUp(false);
+
+            const firstModelKey = Object.keys(getCurrentSeries().models)[0];
+            selectModel(firstModelKey);
+        }
+
+        /* =====================================================================
+           7. Price Calculation & Summary Update
+        ===================================================================== */
+        function calculate() {
+            const model = getCurrentModel();
+            const storage = getCurrentStorage();
+            const care = getCurrentCare();
+
+            const oldPhoneVal = state.isTradeUp ? (parseFloat(el.oldPhoneInput.value) || 0) : 0;
+            const packageDisc = state.purchaseType === 'package' ? (parseFloat(el.packageDiscountInput.value) || 0) : 0;
+            const branchDisc  = parseFloat(el.branchDiscountInput.value) || 0;
+            const watchFull   = parseFloat(el.watchSelect.value) || 0;
+            const budsFull    = parseFloat(el.budsSelect.value) || 0;
+
+            const isInvalidTradeUp = state.isTradeUp && oldPhoneVal <= 0;
+            toggleVisible(el.tradeWarning, isInvalidTradeUp);
+            toggleVisible(el.tradeNormalDesc, !isInvalidTradeUp);
+            el.oldPhoneInput.classList.toggle('is-invalid', isInvalidTradeUp);
+            el.oldPhoneInput.classList.toggle('is-valid', state.isTradeUp && !isInvalidTradeUp);
+
+            let prebookDisc = 0;
+            let tradeupTopup = 0;
+
+            if (!state.isTradeUp) {
+                prebookDisc = storage.prebookDisc;
+            } else {
+                prebookDisc = storage.tradeupCashDisc;
+                tradeupTopup = isInvalidTradeUp ? 0 : storage.tradeupBonus;
+            }
+
+            const totalFullPrice = storage.price + watchFull + budsFull + care.price;
+            const ecoDiscTotal   = (watchFull + budsFull) * ECOSYSTEM_DISCOUNT_RATE;
+            const validOldPhone  = oldPhoneVal > 0 ? oldPhoneVal : 0;
+            const totalDiscount  = packageDisc + branchDisc + prebookDisc + tradeupTopup + ecoDiscTotal + validOldPhone;
+
+            const freebieVal     = state.isHandraiser ? model.adapterValue : 0;
+            const netPrice       = Math.max(0, totalFullPrice - totalDiscount);
+            const totalBenefit   = totalDiscount + freebieVal;
+            const benefitBase    = totalFullPrice + freebieVal;
+            const benefitPercent = benefitBase > 0 ? ((totalBenefit / benefitBase) * 100).toFixed(1) : '0.0';
+            const installment    = Math.round(netPrice / INSTALLMENT_MONTHS);
+
+            el.sumModelName.textContent  = `${model.name} (${storage.cap})`;
+            el.sumPhonePrice.textContent = formatBaht(storage.price);
+
+            toggleVisible(el.rowWatchFull, watchFull > 0);
+            el.sumWatchFull.textContent = formatBaht(watchFull);
+
+            toggleVisible(el.rowBudsFull, budsFull > 0);
+            el.sumBudsFull.textContent = formatBaht(budsFull);
+
+            toggleVisible(el.rowCare, care.price > 0);
+            el.sumCare.textContent = formatBaht(care.price);
+
+            el.sumFullTotal.textContent = formatBaht(totalFullPrice);
+
+            toggleVisible(el.rowPackageDisc, state.purchaseType === 'package' && packageDisc > 0);
+            el.sumPackageDisc.textContent = `-${formatBaht(packageDisc)}`;
+
+            toggleVisible(el.rowBranchDisc, branchDisc > 0);
+            el.sumBranchDisc.textContent = `-${formatBaht(branchDisc)}`;
+
+            toggleVisible(el.rowPrebookDisc, prebookDisc > 0);
+            el.sumPrebookDisc.textContent = `-${formatBaht(prebookDisc)}`;
+
+            toggleVisible(el.rowTradeupTopup, tradeupTopup > 0);
+            el.sumTradeupTopup.textContent = `-${formatBaht(tradeupTopup)}`;
+
+            toggleVisible(el.rowOldPhone, state.isTradeUp && validOldPhone > 0);
+            el.sumOldPhone.textContent = `-${formatBaht(validOldPhone)}`;
+
+            toggleVisible(el.rowEcoDisc, ecoDiscTotal > 0);
+            el.sumEcoDisc.textContent = `-${formatBaht(ecoDiscTotal)}`;
+
+            el.sumTotalDiscount.textContent = `-${formatBaht(totalDiscount)}`;
+            el.sumFreebieVal.textContent    = `+${formatBaht(freebieVal)}`;
+            el.sumTotalBenefit.textContent  = formatBaht(totalBenefit);
+            el.sumPercentBadge.textContent  = `ประหยัดรวม ${benefitPercent}%`;
+
+            el.sumNetPrice.textContent = formatBaht(netPrice);
+            el.sumInstallment.innerHTML = `${installment.toLocaleString()} <span class="installment-unit">฿ / เดือน</span>`;
+        }
+
+        /* =====================================================================
+           8. Export & Share Image
+        ===================================================================== */
+        function downloadBlobOrUrl(href) {
+            const link = document.createElement('a');
+            link.download = EXPORT_FILENAME;
+            link.href = href;
+            link.click();
+        }
+
+        function saveSummaryImage() {
+            html2canvas(el.captureArea, { scale: 2, useCORS: true }).then((canvas) => {
+                downloadBlobOrUrl(canvas.toDataURL('image/png'));
+            });
+        }
+
+        function shareSummaryImage() {
+            const seriesTitle = getCurrentSeries().title;
+            html2canvas(el.captureArea, { scale: 2, useCORS: true }).then((canvas) => {
+                canvas.toBlob((blob) => {
+                    if (!blob) return;
+                    const file = new File([blob], EXPORT_FILENAME, { type: 'image/png' });
+
+                    if (navigator.canShare && navigator.canShare({ files: [file] })) {
+                        navigator.share({
+                            title: `ใบเสนอราคา Samsung ${seriesTitle}`,
+                            text: `ข้อเสนอพิเศษและสรุปราคา Pre-Order ${seriesTitle} จาก Samsung Experience Store`,
+                            files: [file]
+                        }).catch((err) => console.error('Share failed:', err));
+                    } else {
+                        downloadBlobOrUrl(URL.createObjectURL(blob));
+                    }
+                });
+            });
+        }
+
+        /* =====================================================================
+           9. Event Bindings & Init
+        ===================================================================== */
+        function init() {
+            el.btnHrNo.addEventListener('click', () => setHandraiser(false));
+            el.btnHrYes.addEventListener('click', () => setHandraiser(true));
+
+            el.btnPromoNoTrade.addEventListener('click', () => setTradeUp(false));
+            el.btnPromoTrade.addEventListener('click', () => setTradeUp(true));
+
+            el.btnTypeNormal.addEventListener('click', () => setPurchaseType('normal'));
+            el.btnTypePackage.addEventListener('click', () => setPurchaseType('package'));
+
+            el.oldPhoneInput.addEventListener('input', calculate);
+            el.packageDiscountInput.addEventListener('input', calculate);
+            el.branchDiscountInput.addEventListener('input', calculate);
+            el.watchSelect.addEventListener('change', calculate);
+            el.budsSelect.addEventListener('change', calculate);
+
+            el.customOfferInput.addEventListener('input', updateCustomOffer);
+            el.empNameInput.addEventListener('input', updateEmployeeInfo);
+            el.empBranchInput.addEventListener('input', updateEmployeeInfo);
+            el.empPhoneInput.addEventListener('input', updateEmployeeInfo);
+
+            el.btnSaveImg.addEventListener('click', saveSummaryImage);
+            el.btnShareImg.addEventListener('click', shareSummaryImage);
+            el.btnReset.addEventListener('click', resetForm);
+
+            selectSeries(state.seriesKey);
+        }
+
+        init();
+    </script>
+</body>
+</html>
